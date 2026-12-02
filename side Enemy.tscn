@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bwsrvl408p306"]
+
+[ext_resource type="Script" uid="uid://dhfkcmm2xojii" path="res://side_enemy.gd" id="1_hssau"]
+[ext_resource type="Texture2D" uid="uid://cn7tv35klsck6" path="res://Image/Maze enemy eye/Maze Enemy1.png" id="2_7e4xj"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_adnow"]
+
+[node name="CharacterBody2D" type="CharacterBody2D" unique_id=1606177040]
+script = ExtResource("1_hssau")
+
+[node name="MazeEnemy1" type="Sprite2D" parent="." unique_id=1867391213]
+texture_filter = 1
+position = Vector2(57, 46)
+texture = ExtResource("2_7e4xj")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1025523177]
+position = Vector2(56, 44)
+shape = SubResource("CircleShape2D_adnow")
