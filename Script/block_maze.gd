@@ -74,17 +74,17 @@ func carve_message(row, col):
 func draw_maze():
 	tilemaplayer.clear()
 	var map = true
-	for r in range(ROWS):
+	'for r in range(ROWS):
 		for c in range(COLS):
 			var tile_type = WALL if maze[r][c] == 1 else PATH
-			tilemaplayer.set_cell(Vector2i(c, r), 0, tile_type)
-	'while map:
+			tilemaplayer.set_cell(Vector2i(c, r), 0, tile_type)'
+	while map:
 		for r in range(ROWS):
 			for c in range(COLS):
 				var tile_type = WALL if maze[r][c] == 1 else PATH
 				tilemaplayer.set_cell(Vector2i(c, r), 0, tile_type)
 		if tilemaplayer.get_cell_atlas_coords(get_player_cell()) == PATH:
-			map = false'
+			map = false
 
 func get_player_cell() -> Vector2i:
 	var local_pos = tilemaplayer.to_local($Player.global_position)
