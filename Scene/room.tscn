@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://uoqqqldugo42"]
+
+[ext_resource type="Script" uid="uid://bul38oyktdkct" path="res://Script/room.gd" id="1_h5se8"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_h5se8"]
+
+[node name="room" type="RigidBody2D" unique_id=1408206988]
+lock_rotation = true
+script = ExtResource("1_h5se8")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1300545156]
+shape = SubResource("RectangleShape2D_h5se8")

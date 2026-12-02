@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://lhwadg1l3dd0"]
+
+[ext_resource type="Script" uid="uid://ce5lu0n763j38" path="res://Script/main.gd" id="1_f6udf"]
+
+[node name="Main" type="Node2D" unique_id=89852349]
+script = ExtResource("1_f6udf")
+
+[node name="Rooms" type="Node2D" parent="." unique_id=1320063588]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=600851825]
+zoom = Vector2(0.1, 0.1)
