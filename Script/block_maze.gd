@@ -21,10 +21,10 @@ func setup_ui():
 	generate_button.size = Vector2(150, 30)
 	generate_button.connect("pressed", Callable(self, "_on_generate_maze_predded"))
 	add_child(generate_button)
-	
 
 func _on_generate_maze_pressed():
 	generate_maze()
+
 func reset_maze():
 	maze = []
 	for r in range(ROWS):
@@ -73,11 +73,22 @@ func carve_message(row, col):
 
 func draw_maze():
 	tilemaplayer.clear()
-	
+	var map = true
 	for r in range(ROWS):
 		for c in range(COLS):
 			var tile_type = WALL if maze[r][c] == 1 else PATH
 			tilemaplayer.set_cell(Vector2i(c, r), 0, tile_type)
+	'while map:
+		for r in range(ROWS):
+			for c in range(COLS):
+				var tile_type = WALL if maze[r][c] == 1 else PATH
+				tilemaplayer.set_cell(Vector2i(c, r), 0, tile_type)
+		if tilemaplayer.get_cell_atlas_coords(get_player_cell()) == PATH:
+			map = false'
+
+func get_player_cell() -> Vector2i:
+	var local_pos = tilemaplayer.to_local($Player.global_position)
+	return tilemaplayer.local_to_map(local_pos)
 
 func _process(delta: float) -> void:
 	pass
