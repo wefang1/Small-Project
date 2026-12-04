@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://bkp5uoh1h5j1s"]
+
+[node name="Main enemy" type="Node2D" unique_id=1198506338]
+
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=1069473691]

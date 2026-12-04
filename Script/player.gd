@@ -116,3 +116,6 @@ func respawn():
 func play_sound (sound : AudioStream):
 	audio.stream = sound
 	audio.play()
+
+#create key inventory
+var keys = 0

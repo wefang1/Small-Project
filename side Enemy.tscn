@@ -7,6 +7,8 @@
 
 [node name="CharacterBody2D" type="CharacterBody2D" unique_id=1606177040]
 script = ExtResource("1_hssau")
+speed = null
+detection_range = null
 
 [node name="MazeEnemy1" type="Sprite2D" parent="." unique_id=1867391213]
 texture_filter = 1
@@ -16,3 +18,7 @@ texture = ExtResource("2_7e4xj")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1025523177]
 position = Vector2(56, 44)
 shape = SubResource("CircleShape2D_adnow")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=1796757644]
+
+[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]
