@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bwsrvl408p306"]
 
-[ext_resource type="Script" uid="uid://dhfkcmm2xojii" path="res://side_enemy.gd" id="1_hssau"]
+[ext_resource type="Script" uid="uid://dhfkcmm2xojii" path="res://Script/side_enemy.gd" id="1_hssau"]
 [ext_resource type="Texture2D" uid="uid://cn7tv35klsck6" path="res://Image/Maze enemy eye/Maze Enemy1.png" id="2_7e4xj"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_adnow"]
