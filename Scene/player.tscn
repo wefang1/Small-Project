@@ -73,7 +73,7 @@ position = Vector2(-1.1920929e-07, -6)
 scale = Vector2(0.0129394485, 0.0129394485)
 offset = Vector2(0, -12)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=963675794]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=963675794 groups=["Player"]]
 position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_fd4e3")
 
