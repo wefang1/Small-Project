@@ -1,5 +1,60 @@
 [gd_scene format=3 uid="uid://bkp5uoh1h5j1s"]
 
-[node name="Main enemy" type="Node2D" unique_id=1198506338]
+[ext_resource type="Texture2D" uid="uid://bths60q3eg4i4" path="res://Image/Main enemy/Maze main enemy1.png" id="1_1sgbr"]
+[ext_resource type="Script" uid="uid://c5wys0f47db8f" path="res://Scene/main_enemy.gd" id="1_38yb4"]
+[ext_resource type="Texture2D" uid="uid://dl1cxs4tiofx7" path="res://Image/Main enemy/Maze main enemy2.png" id="2_38yb4"]
+[ext_resource type="Texture2D" uid="uid://detduchc4g6lm" path="res://Image/Main enemy/Maze main enemy3.png" id="3_2lf70"]
+[ext_resource type="Texture2D" uid="uid://cchcg5wblfjet" path="res://Image/Main enemy/Maze main enemy4.png" id="4_d1bbf"]
 
-[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=1069473691]
+[sub_resource type="CircleShape2D" id="CircleShape2D_l0cy0"]
+radius = 13.038404
+
+[sub_resource type="Animation" id="Animation_ly53f"]
+resource_name = "Main enemy"
+length = 1.1666666
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Main enemy:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.76666665, 1.1666666),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [ExtResource("1_1sgbr"), ExtResource("2_38yb4"), ExtResource("3_2lf70"), ExtResource("4_d1bbf")]
+}
+
+[sub_resource type="Animation" id="Animation_7tmhb"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Main enemy:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("1_1sgbr")]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_m32u8"]
+_data = {
+&"Main enemy": SubResource("Animation_ly53f"),
+&"RESET": SubResource("Animation_7tmhb")
+}
+
+[node name="Main enemy" type="CharacterBody2D" unique_id=1336680464]
+script = ExtResource("1_38yb4")
+
+[node name="Main enemy" type="Sprite2D" parent="." unique_id=963551304]
+texture_filter = 1
+texture = ExtResource("1_1sgbr")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1026058351]
+shape = SubResource("CircleShape2D_l0cy0")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=860994024]
+libraries/ = SubResource("AnimationLibrary_m32u8")
