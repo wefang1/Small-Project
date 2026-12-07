@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://cxfofl668s22b"]
 
+[ext_resource type="Script" uid="uid://drd3wcy203po" path="res://Script/key.gd" id="1_ec0hs"]
 [ext_resource type="Texture2D" uid="uid://b4o4aihvfosdn" path="res://Image/Aseprite Key/Maze Key.png" id="1_gp5im"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_gp5im"]
@@ -7,6 +8,7 @@ radius = 13.038404
 
 [node name="Key" type="Area2D" unique_id=1020896642]
 position = Vector2(388, 232)
+script = ExtResource("1_ec0hs")
 
 [node name="MazeKey" type="Sprite2D" parent="." unique_id=538241254]
 texture_filter = 1
@@ -16,5 +18,3 @@ texture = ExtResource("1_gp5im")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2093050437]
 position = Vector2(17, 17)
 shape = SubResource("CircleShape2D_gp5im")
-
-[node name="DetectionArea" type="Area2D" parent="." unique_id=1055122806]

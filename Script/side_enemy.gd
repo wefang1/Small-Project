@@ -2,7 +2,8 @@ extends CharacterBody2D
 
 @export var speed = 100
 @export var detection_range = 200
-var player 
+var player: Node2D = null
+
 func _ready():
 	$DetectionArea.body_entered.connect(_on_detection_area_body_entered)
 	$DetectionArea.body_exited.connect(_on_detection_area_body_exited)
