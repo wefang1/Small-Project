@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://dh0xkckegl35m" path="res://Image/Maze character/Maze Character4.png" id="5_ij4jb"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fd4e3"]
-size = Vector2(9.5, 12.8125)
+size = Vector2(8.375, 12.203125)
 
 [sub_resource type="Animation" id="Animation_fkybt"]
 length = 0.8
