@@ -3,6 +3,7 @@ extends CharacterBody2D
 @export var speed = 100
 @export var detection_range = 200
 var player: Node2D = null
+@onready var animated_sprite = $AnimatedSprite2D
 
 func _ready():
 	$DetectionArea.body_entered.connect(_on_detection_area_body_entered)
@@ -20,3 +21,5 @@ func _on_detection_area_body_exited(body):
 
 func _on_area_2d_body_entered(body: Node2D) -> void:
 	pass # Replace with function body.
+
+#Run animation
