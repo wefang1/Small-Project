@@ -1,16 +1,17 @@
 [gd_scene format=3 uid="uid://dv0g1jn3n7ini"]
 
 [ext_resource type="Script" uid="uid://dm4f85m18rkkw" path="res://Script/player.gd" id="1_cvnsp"]
+[ext_resource type="Texture2D" uid="uid://daieecntbd8ga" path="res://Image/Maze character/Maze Character1.png" id="2_r6jsd"]
 [ext_resource type="Texture2D" uid="uid://6yrc1en15kjb" path="res://Image/icon_color.png" id="2_y8w33"]
+[ext_resource type="Texture2D" uid="uid://d1tcnvtwksyp5" path="res://Image/Maze character/Maze Character2.png" id="3_p6qlh"]
+[ext_resource type="Texture2D" uid="uid://dnsgbfi8bgbgu" path="res://Image/Maze character/Maze Character3.png" id="4_2sw5t"]
+[ext_resource type="Texture2D" uid="uid://dh0xkckegl35m" path="res://Image/Maze character/Maze Character4.png" id="5_ij4jb"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fd4e3"]
-size = Vector2(12, 12)
-
-[sub_resource type="Resource" id="Resource_kelma"]
-metadata/__load_path__ = "res://Sprites/Characters/character_1/Character idle.png"
+size = Vector2(4, 7.25)
 
 [sub_resource type="Animation" id="Animation_fkybt"]
-length = 0.001
+length = 0.8
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -18,10 +19,10 @@ tracks/0/path = NodePath("Sprite:texture")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
+"times": PackedFloat32Array(0, 0.26666668, 0.53333336, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
-"values": [SubResource("Resource_kelma")]
+"values": [ExtResource("2_r6jsd"), ExtResource("3_p6qlh"), ExtResource("4_2sw5t"), ExtResource("5_ij4jb")]
 }
 
 [sub_resource type="Animation" id="Animation_vgqql"]
@@ -69,12 +70,14 @@ _data = {
 script = ExtResource("1_cvnsp")
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=2126488986 groups=["Player"]]
-position = Vector2(-1.1920929e-07, -6)
-scale = Vector2(0.0129394485, 0.0129394485)
+texture_filter = 1
+position = Vector2(1.1920929e-07, -0.49999934)
+scale = Vector2(0.37499997, 0.37499997)
+texture = ExtResource("2_r6jsd")
 offset = Vector2(0, -12)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=963675794 groups=["Player"]]
-position = Vector2(0, -6)
+position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_fd4e3")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=2100242849]
