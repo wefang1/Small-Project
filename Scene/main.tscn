@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://di83akuxhnbh2" path="res://Image/RF_Catacombs_v1.0/mainlevbuild.png" id="2_2wwxx"]
 [ext_resource type="PackedScene" uid="uid://dv0g1jn3n7ini" path="res://Scene/player.tscn" id="3_r34rm"]
 [ext_resource type="Script" uid="uid://dm4f85m18rkkw" path="res://Script/player.gd" id="4_3amdw"]
+[ext_resource type="PackedScene" uid="uid://bwsrvl408p306" path="res://Scene/side Enemy.tscn" id="5_3amdw"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_1xcnr"]
 texture = ExtResource("2_2wwxx")
@@ -1046,6 +1047,8 @@ tile_set = SubResource("TileSet_ow1sv")
 format = 2
 
 [node name="Player" parent="." unique_id=1974436612 instance=ExtResource("3_r34rm")]
+position = Vector2(-177, 75)
+scale = Vector2(3, 3)
 script = ExtResource("4_3amdw")
 move_speed = 100.0
 acceleration = 50.0
@@ -1056,3 +1059,11 @@ stamina = 100.0
 stamina_drain = 15.0
 max_recover_speed = 12.0
 min_recover_speed = 5.0
+
+[node name="CharacterBody2D" parent="." unique_id=1606177040 instance=ExtResource("5_3amdw")]
+position = Vector2(-209, -114.00001)
+scale = Vector2(3, 3)
+
+[node name="Enemies" type="Node2D" parent="." unique_id=688062004]
+
+[node name="Key" type="Node2D" parent="." unique_id=969920778]

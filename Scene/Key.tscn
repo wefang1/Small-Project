@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cxfofl668s22b"]
 
-[ext_resource type="Script" uid="uid://drd3wcy203po" path="res://Script/key.gd" id="1_ec0hs"]
+[ext_resource type="Script" uid="uid://dtlu8wlo6qgur" path="res://Script/Key.gd" id="1_ec0hs"]
 [ext_resource type="Texture2D" uid="uid://b4o4aihvfosdn" path="res://Image/Aseprite Key/Maze Key.png" id="1_gp5im"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_gp5im"]
@@ -18,3 +18,7 @@ texture = ExtResource("1_gp5im")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2093050437]
 position = Vector2(17, 17)
 shape = SubResource("CircleShape2D_gp5im")
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1225694471]
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
