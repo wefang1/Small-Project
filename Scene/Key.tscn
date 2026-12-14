@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dtlu8wlo6qgur" path="res://Script/Key.gd" id="1_ec0hs"]
 [ext_resource type="Texture2D" uid="uid://b4o4aihvfosdn" path="res://Image/Aseprite Key/Maze Key.png" id="1_gp5im"]
+[ext_resource type="AudioStream" uid="uid://dfr04skety7oc" path="res://Sounds/Key sound.mp3" id="3_6kcgj"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_gp5im"]
 radius = 13.038404
@@ -19,6 +20,7 @@ texture = ExtResource("1_gp5im")
 position = Vector2(17, 17)
 shape = SubResource("CircleShape2D_gp5im")
 
-[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1225694471]
+[node name="CollectedSound" type="AudioStreamPlayer2D" parent="." unique_id=1225694471]
+stream = ExtResource("3_6kcgj")
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]
