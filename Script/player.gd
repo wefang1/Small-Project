@@ -12,6 +12,7 @@ extends CharacterBody2D
 @export var stamina_drain : float = 15
 @export var max_recover_speed : float = 12
 @export var min_recover_speed : float = 5
+@export var camera_zoom : float = 5
 
 var move_input_x : float
 var move_input_y : float
@@ -29,9 +30,10 @@ var max_health = 3
 @onready var sprite : Sprite2D = $Sprite
 @onready var anim : AnimationPlayer = $AnimationPlayer
 @onready var audio : AudioStreamPlayer = $AudioStreamPlayer
-
+@onready var camera : Camera2D = $Camera2D
 
 func _ready():
+	camera.zoom = Vector2(camera_zoom, camera_zoom)
 	respawn_point = global_position
 
 	if time_left <= 0:

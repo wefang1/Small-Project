@@ -70,13 +70,10 @@ script = ExtResource("1_r6jsd")
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=2126488986 groups=["Player"]]
 texture_filter = 1
-position = Vector2(29.5, 31.411133)
 scale = Vector2(0.78125, 0.8718261)
 texture = ExtResource("2_r6jsd")
-offset = Vector2(0, -12)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=963675794 groups=["Player"]]
-position = Vector2(29, 21)
 shape = SubResource("RectangleShape2D_fd4e3")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=2100242849]
