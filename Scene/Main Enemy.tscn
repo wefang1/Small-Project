@@ -12,6 +12,7 @@ radius = 13.038404
 [sub_resource type="Animation" id="Animation_ly53f"]
 resource_name = "Main enemy"
 length = 1.1666666
+loop_mode = 1
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
