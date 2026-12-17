@@ -47,6 +47,9 @@ _data = {
 &"RESET": SubResource("Animation_7tmhb")
 }
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_2lf70"]
+radius = 16.0
+
 [node name="Main enemy" type="CharacterBody2D" unique_id=1336680464]
 script = ExtResource("1_38yb4")
 
@@ -60,3 +63,10 @@ shape = SubResource("CircleShape2D_l0cy0")
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=860994024]
 libraries/ = SubResource("AnimationLibrary_m32u8")
 autoplay = &"Main enemy"
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=2021475397]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=976591501 groups=["Enemy"]]
+shape = SubResource("CircleShape2D_2lf70")
+
+[connection signal="area_entered" from="Hitbox" to="." method="_on_hitbox_area_entered"]

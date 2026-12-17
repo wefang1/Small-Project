@@ -1440,3 +1440,5 @@ script = ExtResource("1_f6udf")
 [node name="TileMap" type="TileMapLayer" parent="." unique_id=877069310]
 modulate = Color(1, 1, 1, 0.49411765)
 tile_set = SubResource("TileSet_ow1sv")
+
+[node name="Enemies" type="Node2D" parent="." unique_id=1016662187]

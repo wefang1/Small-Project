@@ -5,6 +5,9 @@ var Player = preload("res://Scene/player.tscn")
 var font = ThemeDB.fallback_font
 var Enemy = preload("res://Scene/Main Enemy.tscn")
 
+
+@onready var enemies : Node2D = $Enemies
+
 @onready var map: TileMapLayer = $TileMap
 
 @export var tile_size = 32
@@ -14,11 +17,35 @@ var Enemy = preload("res://Scene/Main Enemy.tscn")
 @export var hspread = 100
 @export var cull = 0.5
 
+@export var min_enemies = 2
+@export var max_enemies = 4
+@export var tiles_per_enemy = 25
+
 # Minimum number of map cells between room floors, before corridors are cut.
 @export_range(1, 16, 1) var room_gap: int = 4
 
+# Atlas coordinates count from zero and include any empty corner cells.
+@export_group("End Portal")
+@export var portal_source_id: int = 0
+@export var portal_atlas_top_left := Vector2i(39, 24)
+@export var portal_size := Vector2i(4, 4)
+
+var portal_layer: TileMapLayer
+var player_center: Node2D
+
+@export_group("Player Knockback")
+@export_range(0.5, 20.0, 0.5) var radius_tiles := 5.0
+@export_range(0.5, 12.0, 0.5) var push_tiles := 3.0
+@export_range(0.05, 1.0, 0.01) var push_duration := 0.22
+@export_range(0.1, 10.0, 0.1) var knockback_cooldown := 1.0
+
+signal knockback_cast(origin: Vector2, radius: float, distance: float, duration: float)
+var knockback_requested := false
+var cooldown_left := 0.0
+
 const DIRECTIONS = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 # From the floor to the wall, then from that wall back toward the floor.
+
 const FACING_FLOOR = {
 	Vector2i.LEFT: TileSet.CELL_NEIGHBOR_RIGHT_SIDE,
 	Vector2i.RIGHT: TileSet.CELL_NEIGHBOR_LEFT_SIDE,
@@ -35,6 +62,7 @@ var start_room = null
 var end_room = null
 var play_mode = false
 var player = null
+var prompt := Label.new()
 
 
 func _ready() -> void:
@@ -44,6 +72,31 @@ func _ready() -> void:
 		push_error("Assign the dungeon TileSet to $TileMap and configure floor terrain 0 in set 0.")
 		set_process_input(false)
 		return
+
+	# Draw after the room floor, before the player. Both layers use the same art.
+	portal_layer = TileMapLayer.new()
+	portal_layer.name = "EndPortal"
+	portal_layer.tile_set = map.tile_set
+	portal_layer.collision_enabled = false
+	portal_layer.navigation_enabled = false
+	portal_layer.occlusion_enabled = false
+	map.add_child(portal_layer)
+
+	# Generation status
+	var hud := CanvasLayer.new()
+	hud.layer = 20
+	add_child(hud)
+	hud.add_child(prompt)
+	prompt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	prompt.offset_top = 32
+	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prompt.add_theme_font_size_override("font_size", 24)
+	prompt.add_theme_constant_override("outline_size", 8)
+	prompt.add_theme_color_override("font_outline_color", Color.BLACK)
+	prompt.text = "Generating dungeon..."
+
 	make_rooms()
 
 func make_rooms():
@@ -91,6 +144,35 @@ func make_rooms():
 	find_start_end_rooms()
 
 	generating = false
+	if start_room == null:
+		prompt.text = "No starting room. Use the generate map action to retry."
+		return
+
+	for room in $Rooms.get_children():
+		room.get_node("CollisionShape2D").set_deferred("disabled", true)
+
+	player = Player.instantiate()
+	player.position = to_local(start_room.global_position)
+	add_child(player)
+	# The player's collision shape may be offset from its origin.
+	player_center = player.get_node_or_null("CollisionShape2D") as Node2D
+	if player_center == null:
+		player_center = player
+
+	make_map()
+	place_portal()
+	spawn_enemies()
+	var camera := get_viewport().get_camera_2d()
+	if camera:
+		camera.reset_smoothing()
+		camera.force_update_scroll()
+
+	play_mode = true
+	prompt.text = "WASD to move    Q to knock enemies back"
+	var current_player = player
+	await get_tree().create_timer(2.0).timeout
+	'if play_mode and is_instance_valid(current_player) and current_player == player:
+		prompt.hide()'
 
 
 # A timer alone cannot guarantee separation. Search outwards from the position
@@ -98,11 +180,12 @@ func make_rooms():
 func reserve_room(room) -> Rect2i:
 	var bounds: Rect2 = get_room_rect(room, map)
 	var step := Vector2(map.tile_set.tile_size)
-	var size_cells := Vector2i((bounds.size / step).round()).max(Vector2i(3, 3))
+	var size_cells := Vector2i((bounds.size / step).round()).max(Vector2i(3, 3)).max(portal_size)
 	var origin := map.local_to_map(bounds.position + step * 0.5)
 	var pending: Array[Vector2i] = [origin]
 	var seen := {origin: true}
 	var index := 0
+
 	while index < pending.size():
 		var candidate := Rect2i(pending[index], size_cells)
 		var fits := true
@@ -133,7 +216,7 @@ func _draw():
 			Color.AQUA
 		)
 
-	if end_room:
+	if end_room and not play_mode:
 		draw_string(
 			font,
 			to_local(end_room.global_position) - Vector2(125, 0),
@@ -170,44 +253,120 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
+func place_portal() -> void:
+	portal_layer.clear()
+	if end_room == null or end_room == start_room:
+		push_warning("The portal needs a separate end room.")
+		return
+	if portal_size.x < 1 or portal_size.y < 1:
+		push_warning("Portal Size must be at least 1 by 1.")
+		return
+
+	var atlas: TileSetAtlasSource
+	if map.tile_set.has_source(portal_source_id):
+		atlas = map.tile_set.get_source(portal_source_id) as TileSetAtlasSource
+	if atlas == null:
+		push_warning("Set Portal Source ID to the atlas containing the portal.")
+		return
+
+	# Center the whole graphic, including an even-sized portal in an odd-sized room.
+	var first := portal_layer.map_to_local(Vector2i.ZERO)
+	var last := portal_layer.map_to_local(portal_size - Vector2i.ONE)
+	var center := map.to_local(end_room.global_position)
+	portal_layer.position = center - (first + last) * 0.5
+
+	for y in range(portal_size.y):
+		for x in range(portal_size.x):
+			var cell := Vector2i(x, y)
+			var coords := portal_atlas_top_left + cell
+			# Never replace a floor tile. Undrawn cells also stay inactive.
+			if atlas.has_tile(coords):
+				portal_layer.set_cell(cell, portal_source_id, coords)
+
+	if portal_layer.get_used_cells().is_empty():
+		push_warning("Check Portal Atlas Top Left and Portal Size. No portal tiles found.")
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Q:
+		if play_mode and not generating and cooldown_left <= 0.0:
+			knockback_requested = true
+
+
+func _physics_process(delta: float) -> void:
+	if generating or not play_mode or not is_instance_valid(player_center):
+		return
+	var local_pos := portal_layer.to_local(player_center.global_position)
+	var cell := portal_layer.local_to_map(local_pos)
+	if portal_layer.get_cell_source_id(cell) != -1:
+		regenerate_dungeon()
+		return
+
+	cooldown_left = maxf(0.0, cooldown_left - delta)
+	if knockback_requested:
+		knockback_requested = false
+		cast_knockback()
+
+
+func cast_knockback() -> void:
+	# Work in the same coordinates as the room floors, including a shifted TileMap.
+	var origin := map.to_local(player_center.global_position)
+	var tile_width := float(map.tile_set.tile_size.x)
+	var radius := radius_tiles * tile_width
+	cooldown_left = maxf(knockback_cooldown, push_duration)
+	knockback_cast.emit(origin, radius, push_tiles * tile_width, push_duration)
+
+	# A short visual pulse stays at the cast position as the player moves.
+	var ring := Line2D.new()
+	ring.width = 2.0
+	ring.closed = true
+	ring.default_color = Color(0.48, 0.94, 1.0)
+	ring.z_index = 10
+	for i in 64:
+		ring.add_point(Vector2.RIGHT.rotated(TAU * i / 64.0) * radius)
+	add_child(ring)
+	ring.global_transform = map.global_transform * Transform2D(0.0, origin)
+	var full_scale := ring.scale
+	ring.scale *= 0.1
+	var pulse := ring.create_tween().set_parallel()
+	pulse.tween_property(ring, "scale", full_scale, push_duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	pulse.tween_property(ring, "modulate:a", 0.0, push_duration)
+	pulse.chain().tween_callback(ring.queue_free)
+
+
 func _input(event):
-	if event.is_action_pressed("space") and not generating:
-		generating = true
+	if InputMap.has_action("generate map") and event.is_action_pressed("generate map"):
+		regenerate_dungeon()
 
-		if is_instance_valid(player):
-			player.queue_free()
 
-		player = null
-		play_mode = false
-		start_room = null
-		end_room = null
-		path = null
+func regenerate_dungeon() -> void:
+	# Lock immediately so the portal and manual input cannot start two resets.
+	if generating:
+		return
+	generating = true
+	play_mode = false
+	knockback_requested = false
+	cooldown_left = 0.0
+	prompt.text = "Generating dungeon..."
+	prompt.show()
+	portal_layer.clear()
 
-		map.clear()
+	for enemy in enemies.get_children():
+		enemy.queue_free()
+	if is_instance_valid(player):
+		player.queue_free()
 
-		for n in $Rooms.get_children():
-			n.queue_free()
+	player_center = null
+	player = null
+	start_room = null
+	end_room = null
+	path = null
+	map.clear()
+	for room in $Rooms.get_children():
+		room.queue_free()
 
-		await get_tree().process_frame
-		make_rooms()
-
-	if not generating and not play_mode:
-
-		if start_room == null:
-			return
-
-		make_map()
-
-		# Disable temporary room collisions
-		for room in $Rooms.get_children():
-			room.get_node("CollisionShape2D").set_deferred("disabled", true)
-
-		# Generate player
-		player = Player.instantiate()
-		player.position = to_local(start_room.global_position)
-		add_child(player)
-
-		play_mode = true
+	await get_tree().process_frame
+	make_rooms()
 
 
 func find_mst(nodes):
@@ -311,9 +470,11 @@ func make_map():
 	var path_id := Vector2i(1, 0) if sets >= 3 else Vector2i(0, 1)
 	if sets > bg_set and map.tile_set.get_terrains_count(bg_set) > 0:
 		var bg_cells: Array[Vector2i] = []
+		# Extend each side by half the visible area plus two extra tiles.
+		var padding := Vector2i((get_camera_size() * 0.5 / Vector2(map.tile_set.tile_size)).ceil())
 		bounds = bounds.grow(2)
-		for x in range(bounds.position.x, bounds.end.x):
-			for y in range(bounds.position.y, bounds.end.y):
+		for x in range(bounds.position.x - padding.x, bounds.end.x + padding.x):
+			for y in range(bounds.position.y - padding.y, bounds.end.y + padding.y):
 				bg_cells.append(Vector2i(x, y))
 		map.set_cells_terrain_connect(bg_cells, bg_set, 0, false)
 
@@ -399,3 +560,169 @@ func carve_path(a: Vector2i, b: Vector2i, path_cells: Array[Vector2i]):
 		for x in range(lo.x, hi.x + 1):
 			for y in range(lo.y, hi.y + 1):
 				path_cells.append(Vector2i(x, y))
+
+func spawn_enemies():
+
+	var start_cell = map.local_to_map(
+		map.to_local(start_room.global_position)
+	)
+
+	var end_cell = map.local_to_map(
+		map.to_local(end_room.global_position)
+	)
+
+	for box in room_rects:
+
+		# Skip the starting and ending rooms
+		if box.has_point(start_cell) or box.has_point(end_cell):
+			continue
+
+		# Calculate enemy count
+		var area = box.size.x * box.size.y
+
+		var enemy_count = clampi(
+			ceili(float(area) / maxi(1, tiles_per_enemy)),
+			min_enemies,
+			max_enemies
+		)
+
+		# Collect available floor cells
+		var available_cells: Array[Vector2i] = []
+
+		for x in range(box.position.x, box.end.x):
+			for y in range(box.position.y, box.end.y):
+				available_cells.append(Vector2i(x, y))
+
+		# Randomize enemy positions
+		available_cells.shuffle()
+
+		enemy_count = mini(
+			enemy_count,
+			available_cells.size()
+		)
+
+		for i in range(enemy_count):
+
+			var cell = available_cells[i]
+			var enemy = Enemy.instantiate()
+
+			var spawn_position = map.to_global(
+				map.map_to_local(cell)
+			)
+
+			enemy.position = enemies.to_local(
+				spawn_position
+			)
+
+			# Keep the room-aware enemy's own chase and damage logic.
+			var has_chase := "room_box" in enemy and "dungeon_map" in enemy and "player" in enemy
+			if has_chase:
+				enemy.room_box = box
+				enemy.dungeon_map = map
+				enemy.player = player
+			enemies.add_child(enemy)
+			var motion := RoomMotion.new()
+			enemy.add_child(motion)
+			motion.setup(enemy, map, box, player_center, has_chase)
+			knockback_cast.connect(motion.on_knockback)
+
+
+# Each enemy owns its movement limits. Deleting the enemy also removes its listener.
+class RoomMotion extends Node:
+	var body: CharacterBody2D
+	var tile_map: TileMapLayer
+	var target: Node2D
+	var collider: CollisionShape2D
+	var floor_rect: Rect2
+	var fallback_chase: bool
+	var resume_physics := false
+	var push := Vector2.ZERO
+	var remaining := 0.0
+	var duration := 0.0
+
+	func setup(enemy: CharacterBody2D, layer: TileMapLayer, box: Rect2i,
+			center: Node2D, has_chase: bool) -> void:
+		body = enemy
+		tile_map = layer
+		target = center
+		collider = body.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		# Apply the limit after normal enemy movement, even at open doorways.
+		process_physics_priority = body.process_physics_priority + 1
+		var step := Vector2(layer.tile_set.tile_size)
+		floor_rect = Rect2(layer.map_to_local(box.position) - step * 0.5, Vector2(box.size) * step)
+		fallback_chase = not has_chase
+		if fallback_chase:
+			# Older enemy scenes have the default platformer controller.
+			body.set_physics_process(false)
+			body.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+		keep_inside()
+
+	func body_rect() -> Rect2:
+		# Include the collision shape's offset and size, not just the enemy origin.
+		if is_instance_valid(collider) and collider.shape != null:
+			var relative := tile_map.global_transform.affine_inverse() * collider.global_transform
+			return relative * collider.shape.get_rect()
+		var half := Vector2(tile_map.tile_set.tile_size) * 0.5
+		return Rect2(tile_map.to_local(body.global_position) - half, half * 2.0)
+
+	# Clamp the proposed displacement before moving, so even a large physics
+	# step cannot carry the enemy through a doorway. Zero checks normal pursuit.
+	func limited_step(step: Vector2) -> Vector2:
+		var bounds := body_rect()
+		var limit := (floor_rect.size - bounds.size).max(Vector2.ZERO) * 0.5
+		var offset := bounds.get_center() - floor_rect.get_center()
+		return (offset + step).clamp(-limit, limit) - offset
+
+	func keep_inside() -> void:
+		var correction := limited_step(Vector2.ZERO)
+		if not correction.is_zero_approx():
+			body.global_position += tile_map.global_transform.basis_xform(correction)
+
+	func on_knockback(origin: Vector2, radius: float, distance: float, seconds: float) -> void:
+		# A player standing in a doorway can still repel nearby enemies.
+		if body.is_queued_for_deletion():
+			return
+		var away := body_rect().get_center() - origin
+		if away.length_squared() > radius * radius:
+			return
+		if away.is_zero_approx():
+			away = floor_rect.get_center() - origin
+			if away.is_zero_approx():
+				away = Vector2.RIGHT
+		if remaining <= 0.0:
+			resume_physics = body.is_physics_processing()
+		body.set_physics_process(false)
+		body.velocity = Vector2.ZERO
+		push = away.normalized() * distance
+		duration = seconds
+		remaining = seconds
+
+	func _physics_process(delta: float) -> void:
+		if body.is_queued_for_deletion():
+			return
+		if remaining > 0.0:
+			# Ease out. The steps add up to the requested distance at any tick rate.
+			var before := remaining / duration
+			remaining = maxf(0.0, remaining - delta)
+			var after := remaining / duration
+			var step := push * (before * before - after * after)
+			body.move_and_collide(tile_map.global_transform.basis_xform(limited_step(step)))
+			if remaining <= 0.0 and resume_physics:
+				body.set_physics_process(true)
+		elif fallback_chase and is_instance_valid(target):
+			body.velocity = Vector2.ZERO
+			if floor_rect.has_point(tile_map.to_local(target.global_position)):
+				body.velocity = body.global_position.direction_to(target.global_position) * 100.0
+				body.move_and_slide()
+		keep_inside()
+
+
+# Visible world size in pixels for a centered, unrotated camera.
+func get_camera_size() -> Vector2:
+	var camera := player.get_node_or_null("Camera2D") as Camera2D
+	if camera == null:
+		camera = get_viewport().get_camera_2d()
+	if camera == null:
+		push_warning("No Camera2D found. Using the viewport size at 1x zoom.")
+		return get_viewport_rect().size
+	return get_viewport_rect().size / camera.zoom
